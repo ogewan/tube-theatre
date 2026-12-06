@@ -1,4 +1,4 @@
-// Connection to the TubeTheatre app. Shared by the popup and the
+// Connection to the Tube Theatre app. Shared by the popup and the
 // keyboard-shortcut handler.
 
 const STORAGE_KEY = 'pairing';
@@ -9,11 +9,11 @@ export function parsePairingCode(code) {
   try {
     parsed = new URL(String(code).trim());
   } catch (_) {
-    throw new Error('That is not a pairing code. Copy it from TubeTheatre → Settings → Remote control.');
+    throw new Error('That is not a pairing code. Copy it from Tube Theatre → Settings → Remote control.');
   }
   const token = parsed.hash.slice(1);
   if (parsed.protocol !== 'ws:' || !parsed.hostname || !/^[0-9a-f]{32}$/.test(token)) {
-    throw new Error('That is not a pairing code. Copy it from TubeTheatre → Settings → Remote control.');
+    throw new Error('That is not a pairing code. Copy it from Tube Theatre → Settings → Remote control.');
   }
   return { url: 'ws://' + parsed.host + '/', token };
 }
@@ -36,7 +36,7 @@ export function connect(pairing, handlers = {}) {
   const socket = new WebSocket(pairing.url);
   const pending = new Map();
   let nextId = 1;
-  let reason = 'Could not reach TubeTheatre. Check that it is running with remote control on, and that both computers are on the same network.';
+  let reason = 'Could not reach Tube Theatre. Check that it is running with remote control on, and that both computers are on the same network.';
   let paired = false;
 
   socket.addEventListener('open', () => {
@@ -69,7 +69,7 @@ export function connect(pairing, handlers = {}) {
   socket.addEventListener('close', () => {
     for (const waiting of pending.values()) waiting.reject(new Error('Disconnected.'));
     pending.clear();
-    if (handlers.onClose) handlers.onClose(paired ? 'Disconnected from TubeTheatre.' : reason);
+    if (handlers.onClose) handlers.onClose(paired ? 'Disconnected from Tube Theatre.' : reason);
   });
 
   return {

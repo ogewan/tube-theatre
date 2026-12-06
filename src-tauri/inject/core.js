@@ -1,4 +1,4 @@
-// TubeTheatre core. Injected first into every page, before the page's own
+// Tube Theatre core. Injected first into every page, before the page's own
 // scripts. Decides whether the page is one of ours and, if so, exposes the
 // helpers the other injected scripts share as window.__tt.
 //

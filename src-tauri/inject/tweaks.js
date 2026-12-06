@@ -1,4 +1,4 @@
-// TubeTheatre tweaks: hides the parts of YouTube the user switched off,
+// Tube Theatre tweaks: hides the parts of YouTube the user switched off,
 // keeps ambient mode available, sets the starting video quality, and leaves YouTube when
 // it has sat idle. YouTube pages only. Needs core.js.
 (() => {

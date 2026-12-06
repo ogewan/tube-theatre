@@ -1,4 +1,4 @@
-// TubeTheatre tracker: remembers where each video was left off, resumes it
+// Tube Theatre tracker: remembers where each video was left off, resumes it
 // there, and counts time actually watched. YouTube pages only. Needs core.js.
 (() => {
   'use strict';

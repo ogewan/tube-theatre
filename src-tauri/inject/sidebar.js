@@ -1,4 +1,4 @@
-// TubeTheatre sidebar: library, analytics and settings, drawn beside the
+// Tube Theatre sidebar: library, analytics and settings, drawn beside the
 // page on both YouTube and the app's home view. Needs core.js.
 (() => {
   'use strict';
@@ -146,11 +146,11 @@
     body = h('div', { class: 'body' });
     panel = h(
       'div',
-      { class: 'panel', role: 'complementary', 'aria-label': 'TubeTheatre' },
+      { class: 'panel', role: 'complementary', 'aria-label': 'Tube Theatre' },
       h(
         'div',
         { class: 'head' },
-        h('div', { class: 'brand' }, logo(18), 'TubeTheatre'),
+        h('div', { class: 'brand' }, logo(18), 'Tube Theatre'),
         onYouTube && h('button', { class: 'icon', title: 'Home', 'aria-label': 'Home', onclick: goHome }, '⌂'),
         h('button', { class: 'icon', title: 'Hide sidebar (⌘B)', 'aria-label': 'Hide sidebar', onclick: () => setOpen(false) }, '‹')
       ),
@@ -320,7 +320,7 @@
           // Give the server a moment to start or stop before asking about it.
           setTimeout(refreshRemote, 400);
         },
-        'For the TubeTheatre Chrome extension on another computer. Anyone on your network who has the pairing code can control playback, and the connection is not encrypted.'
+        'For the Tube Theatre Chrome extension on another computer. Anyone on your network who has the pairing code can control playback, and the connection is not encrypted.'
       ),
     ];
     if (!value.remoteEnabled) return rows;
@@ -532,7 +532,7 @@
   }
 
   async function removePlaylist(playlist, title) {
-    if (!confirm('Remove "' + title + '" from your TubeTheatre library?\n\nThe playlist on YouTube is not affected.')) return;
+    if (!confirm('Remove "' + title + '" from your Tube Theatre library?\n\nThe playlist on YouTube is not affected.')) return;
     try {
       await invoke('remove_playlist', { playlistId: playlist.id });
       setMessage('Removed.');

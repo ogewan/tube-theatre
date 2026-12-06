@@ -1,4 +1,4 @@
-// TubeTheatre remote: carries out commands that arrive from the Chrome
+// Tube Theatre remote: carries out commands that arrive from the Chrome
 // extension (through the app) and reports what is playing. Needs core.js.
 (() => {
   'use strict';

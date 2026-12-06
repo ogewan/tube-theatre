@@ -1,7 +1,10 @@
 [package]
+# Cargo names cannot contain spaces. The name people see, "Tube Theatre",
+# is productName in tauri.conf.json.
 name = "tube-theatre"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 description = "Minimalist, low-memory YouTube playlist browser"
 
 [build-dependencies]

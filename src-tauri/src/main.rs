@@ -96,7 +96,7 @@ fn main() {
             // Each script is injected into every page before the page's own
             // scripts; core.js decides whether the page is one of ours.
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("TubeTheatre")
+                .title("Tube Theatre")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(640.0, 400.0)
                 .user_agent(USER_AGENT)
@@ -140,7 +140,7 @@ fn main() {
             commands::remote_state,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running TubeTheatre");
+        .expect("error while running Tube Theatre");
 }
 
 #[cfg(test)]

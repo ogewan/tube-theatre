@@ -1,4 +1,4 @@
-// TubeTheatre home view: what to resume, watch metrics and play history.
+// Tube Theatre home view: what to resume, watch metrics and play history.
 // Drawn on the app's own page, shown at launch. Needs core.js.
 (() => {
   'use strict';
@@ -112,7 +112,7 @@
   async function render() {
     const root = document.getElementById('tt-home');
     if (!root) return;
-    const wrap = h('div', { class: 'wrap' }, h('header', null, logo(26), h('h1', null, 'TubeTheatre')));
+    const wrap = h('div', { class: 'wrap' }, h('header', null, logo(26), h('h1', null, 'Tube Theatre')));
     root.replaceChildren(wrap);
 
     let overview;

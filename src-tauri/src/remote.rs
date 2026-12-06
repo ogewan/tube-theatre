@@ -309,7 +309,7 @@ async fn serve_client(stream: TcpStream, app: AppHandle, generation: u64) {
 
     let mut states = remote.states.subscribe();
     let mut stop = remote.generation.subscribe();
-    let welcome = json!({"type": "welcome", "app": "TubeTheatre", "version": env!("CARGO_PKG_VERSION")});
+    let welcome = json!({"type": "welcome", "app": "Tube Theatre", "version": env!("CARGO_PKG_VERSION")});
     let current = remote.last_state.lock().map(|s| s.clone()).unwrap_or_default();
     if tx.send(Message::text(welcome.to_string())).await.is_err()
         || tx.send(Message::text(current)).await.is_err()

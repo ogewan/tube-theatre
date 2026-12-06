@@ -34,7 +34,7 @@ fn origin(webview: &Webview) -> CmdResult<Origin> {
         "tauri" => Ok(Origin::App),
         // `tauri dev` serves the home page from a local http server.
         "http" if cfg!(debug_assertions) => Ok(Origin::App),
-        _ => Err("This page may not control TubeTheatre.".into()),
+        _ => Err("This page may not control Tube Theatre.".into()),
     }
 }
 

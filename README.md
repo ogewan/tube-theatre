@@ -1,4 +1,4 @@
-# TubeTheatre
+# Tube Theatre
 
 A minimalist, low-memory YouTube browser for macOS. It plays playlists and
 single videos you add by link, with a sidebar for your library.
@@ -11,7 +11,7 @@ controlled from another computer with the bundled Chrome extension.
 
 Download `TubeTheatre-macos-universal.dmg` from the latest
 [release](../../releases) or from the newest run under
-[Actions](../../actions), open it and drag TubeTheatre to Applications. It
+[Actions](../../actions), open it and drag Tube Theatre to Applications. It
 runs on Apple silicon and Intel Macs (macOS 11 or later) with nothing else
 installed.
 
@@ -19,7 +19,7 @@ The app is not signed with an Apple developer certificate, so macOS blocks it
 the first time. Either run
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/TubeTheatre.app
+xattr -dr com.apple.quarantine "/Applications/Tube Theatre.app"
 ```
 
 or try to open it once, then go to System Settings → Privacy & Security and
@@ -74,7 +74,7 @@ publishes a release.
 The `extension/` folder is a Chrome extension that controls the player from
 another computer on the same network.
 
-1. In TubeTheatre, open the sidebar → Settings → Remote control, turn it on
+1. In Tube Theatre, open the sidebar → Settings → Remote control, turn it on
    and copy the pairing code. macOS may ask whether to allow incoming
    connections; allow it.
 2. On the other computer, open `chrome://extensions`, turn on Developer mode,
@@ -114,3 +114,7 @@ replaces the built-in rules on the next page load. An invalid file is ignored.
 ```sh
 cd src-tauri && cargo test
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
