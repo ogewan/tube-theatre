@@ -1,0 +1,137 @@
+[
+  {
+    "id": "related",
+    "label": "Related videos",
+    "default": true,
+    "css": [
+      "#related",
+      "ytd-watch-next-secondary-results-renderer"
+    ]
+  },
+  {
+    "id": "endscreen",
+    "label": "End-screen suggestions",
+    "default": true,
+    "css": [
+      ".ytp-endscreen-content",
+      ".ytp-ce-element",
+      ".ytp-autonav-endscreen-upnext-container",
+      ".ytp-suggestion-set",
+      ".ytp-fullscreen-grid",
+      "ytd-compact-autoplay-renderer"
+    ]
+  },
+  {
+    "id": "shorts",
+    "label": "Shorts",
+    "default": true,
+    "css": [
+      "ytd-reel-shelf-renderer",
+      "ytd-rich-shelf-renderer[is-shorts]",
+      "ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])",
+      "grid-shelf-view-model:has(a[href^=\"/shorts/\"])",
+      "ytd-video-renderer:has(a[href^=\"/shorts/\"])",
+      "ytd-guide-entry-renderer:has(a[title=\"Shorts\"])",
+      "ytd-mini-guide-entry-renderer:has(a[title=\"Shorts\"])"
+    ]
+  },
+  {
+    "id": "homeFeed",
+    "label": "Home feed",
+    "default": true,
+    "css": [
+      "ytd-browse[page-subtype=\"home\"] ytd-rich-grid-renderer"
+    ]
+  },
+  {
+    "id": "notifications",
+    "label": "Notifications bell",
+    "default": true,
+    "css": [
+      "ytd-notification-topbar-button-renderer"
+    ]
+  },
+  {
+    "id": "comments",
+    "label": "Comments",
+    "default": false,
+    "css": [
+      "ytd-comments",
+      "ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-comments-section\"]"
+    ]
+  },
+  {
+    "id": "liveChat",
+    "label": "Live chat",
+    "default": false,
+    "css": [
+      "#chat-container",
+      "ytd-live-chat-frame"
+    ]
+  },
+  {
+    "id": "title",
+    "label": "Video title",
+    "default": false,
+    "css": [
+      "ytd-watch-metadata #title"
+    ]
+  },
+  {
+    "id": "channelBar",
+    "label": "Channel and ratings bar",
+    "default": false,
+    "css": [
+      "ytd-watch-metadata #top-row"
+    ]
+  },
+  {
+    "id": "description",
+    "label": "Description",
+    "default": false,
+    "css": [
+      "ytd-watch-metadata #bottom-row"
+    ]
+  },
+  {
+    "id": "topBar",
+    "label": "Top bar",
+    "default": false,
+    "css": [
+      "#masthead-container"
+    ],
+    "also": [
+      {
+        "selector": "ytd-page-manager#page-manager",
+        "set": "margin-top: 0 !important"
+      }
+    ]
+  },
+  {
+    "id": "playlist",
+    "label": "Playlist panel",
+    "default": false,
+    "css": [
+      "ytd-playlist-panel-renderer"
+    ]
+  },
+  {
+    "id": "centerVideo",
+    "label": "Center the video",
+    "layout": true,
+    "default": false,
+    "css": [
+      "ytd-watch-flexy:not([theater]):not([fullscreen]) #secondary.ytd-watch-flexy"
+    ],
+    "also": [
+      {
+        "selector": "ytd-watch-flexy:not([theater]):not([fullscreen]) #columns.ytd-watch-flexy",
+        "set": "justify-content: center !important"
+      },
+      {
+        "selector": "ytd-watch-flexy:not([theater]):not([fullscreen]) #primary.ytd-watch-flexy",
+        "set": "margin-left: auto !important; margin-right: auto !important"
+      }
+    ]
+  }
+]

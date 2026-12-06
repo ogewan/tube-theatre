@@ -1,0 +1,75 @@
+name: Build
+
+# Tests every push and pull request, and builds a universal macOS app
+# (Apple silicon and Intel) that runs on a Mac with nothing else installed.
+# Pushing a tag such as v0.1.0 also publishes the build as a release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    permissions:
+      contents: write # to attach the build to a release on tags
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Check the injected scripts and the extension parse
+        run: |
+          for file in src-tauri/inject/*.js; do node --check "$file"; done
+          for file in extension/*.js; do node --input-type=module --check < "$file"; done
+          node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json','utf8'))"
+
+      - name: Unit tests
+        working-directory: src-tauri
+        run: cargo test
+
+      - name: Build the universal app
+        run: npm run tauri build -- --target universal-apple-darwin
+
+      - name: Package
+        run: |
+          out=src-tauri/target/universal-apple-darwin/release/bundle
+          mkdir -p artifacts
+          cp "$out"/dmg/*.dmg artifacts/TubeTheatre-macos-universal.dmg
+          ditto -c -k --keepParent "$out/macos/TubeTheatre.app" artifacts/TubeTheatre-macos-universal.app.zip
+          (cd extension && zip -qr ../artifacts/TubeTheatre-remote-extension.zip .)
+          lipo -archs "$out/macos/TubeTheatre.app/Contents/MacOS/"*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TubeTheatre
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/* --title "TubeTheatre $GITHUB_REF_NAME" --generate-notes

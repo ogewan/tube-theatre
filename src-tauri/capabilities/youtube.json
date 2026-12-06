@@ -1,0 +1,32 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "youtube",
+  "description": "Lets the scripts injected into youtube.com call the app's own commands. No other remote origin gets access.",
+  "windows": [
+    "main"
+  ],
+  "local": false,
+  "remote": {
+    "urls": [
+      "https://*.youtube.com/*"
+    ]
+  },
+  "permissions": [
+    "allow-add-link",
+    "allow-get-library",
+    "allow-get-videos",
+    "allow-remove-playlist",
+    "allow-remove-video",
+    "allow-sync-page",
+    "allow-report-progress",
+    "allow-get-overview",
+    "allow-get-resume",
+    "allow-go-home",
+    "allow-get-settings",
+    "allow-set-settings",
+    "allow-purge-caches",
+    "allow-get-remote-info",
+    "allow-new-remote-token",
+    "allow-remote-state"
+  ]
+}
