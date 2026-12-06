@@ -19,6 +19,7 @@ let pairing = null;
 let connection = null;
 let state = { page: 'home' };
 let retryTimer = null;
+let connected = false;
 let seeking = false; // the position slider is being dragged
 let settingVolume = false;
 const openPlaylists = new Set();
@@ -37,16 +38,29 @@ async function send(name, args) {
 
 // --------------------------------------------------------------- pairing
 
+// The pairing view doubles as the "can't connect" view: it shows why, keeps
+// the current code in the box so the address can be corrected, and the popup
+// keeps retrying in the background.
+let prefilled = '';
+
 function showPairing(message) {
+  const wasHidden = $('pairing').hidden;
   $('remote').hidden = true;
   $('pairing').hidden = false;
-  $('pair-cancel').hidden = !pairing;
+  $('pair-cancel').hidden = !connected;
   $('pair-forget').hidden = !pairing;
+  $('pair-save').textContent = pairing ? 'Connect' : 'Pair';
   $('pair-error').textContent = message || '';
-  $('status').textContent = pairing ? '' : 'Not paired';
-  $('status').className = '';
-  $('code').value = '';
-  $('code').focus();
+  if (!connected) {
+    $('status').textContent = pairing ? 'Offline' : 'Not paired';
+    $('status').className = '';
+  }
+  // Don't overwrite something being typed when a retry fails again.
+  if (wasHidden || $('code').value === prefilled) {
+    prefilled = pairing ? pairing.url + '#' + pairing.token : '';
+    $('code').value = prefilled;
+  }
+  if (wasHidden) $('code').focus();
 }
 
 function showRemote() {
@@ -56,13 +70,15 @@ function showRemote() {
 
 $('pair-open').addEventListener('click', () => {
   if ($('pairing').hidden) showPairing();
-  else if (pairing) showRemote();
+  else if (connected) showRemote();
 });
 $('pair-cancel').addEventListener('click', showRemote);
 $('pair-forget').addEventListener('click', async () => {
   disconnect();
+  connected = false;
   pairing = null;
   await savePairing(null);
+  $('code').value = prefilled = '';
   showPairing();
 });
 
@@ -75,9 +91,11 @@ async function pairFromInput() {
     return;
   }
   disconnect();
+  connected = false;
   pairing = next;
   await savePairing(pairing);
-  showRemote();
+  prefilled = $('code').value = pairing.url + '#' + pairing.token;
+  $('pair-error').textContent = '';
   open();
 }
 $('pair-save').addEventListener('click', pairFromInput);
@@ -93,6 +111,7 @@ function showOffline(message) {
 }
 
 function setConnected(on) {
+  connected = on;
   $('status').textContent = on ? 'Connected' : 'Offline';
   $('status').className = on ? 'on' : '';
   for (const control of document.querySelectorAll('#remote button, #remote input')) control.disabled = !on;
@@ -107,12 +126,17 @@ function disconnect() {
 
 function open() {
   disconnect();
-  $('status').textContent = 'Connecting…';
-  $('status').className = '';
+  if (!connected) {
+    $('status').textContent = 'Connecting…';
+    $('status').className = '';
+  }
   connection = connect(pairing, {
     onOpen() {
       showOffline('');
+      $('pair-error').textContent = '';
       setConnected(true);
+      // Leave the pairing view unless a different code is being typed.
+      if ($('pairing').hidden || $('code').value === prefilled) showRemote();
       loadLibrary();
       loadToggles();
     },
@@ -123,7 +147,9 @@ function open() {
     onClose(reason) {
       connection = null;
       setConnected(false);
-      showOffline(reason);
+      // Without a connection the controls can do nothing, so show how to
+      // get one instead of a dead remote.
+      showPairing(reason);
       // A wrong code won't fix itself; anything else is worth retrying.
       if (!/pairing code/i.test(reason)) retryTimer = setTimeout(open, 3000);
     },
@@ -254,11 +280,21 @@ async function loadToggles() {
 
 // ------------------------------------------------------------------ start
 
-pairing = await loadPairing();
+// Nothing below may leave the popup blank: if storage or the connection
+// fails, the pairing view is still shown with the reason.
+try {
+  pairing = await loadPairing();
+} catch (error) {
+  pairing = null;
+}
+setConnected(false);
 if (pairing) {
-  showRemote();
-  setConnected(false);
-  open();
+  showRemote(); // "Connecting…"; switches to the pairing view if it fails
+  try {
+    open();
+  } catch (error) {
+    showPairing('Could not start the connection: ' + error.message);
+  }
 } else {
   showPairing();
 }

@@ -33,7 +33,14 @@ export async function savePairing(pairing) {
  * onClose(reason). Returns { send(name, args) -> Promise<data>, close() }.
  */
 export function connect(pairing, handlers = {}) {
-  const socket = new WebSocket(pairing.url);
+  let socket;
+  try {
+    socket = new WebSocket(pairing.url);
+  } catch (error) {
+    // A malformed saved address throws here rather than failing to connect.
+    queueMicrotask(() => handlers.onClose && handlers.onClose('The saved pairing code is not usable. Paste it again.'));
+    return { send: () => Promise.reject(new Error('Not connected.')), close() {} };
+  }
   const pending = new Map();
   let nextId = 1;
   let reason = 'Could not reach Tube Theatre. Check that it is running with remote control on, and that both computers are on the same network.';
