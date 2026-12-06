@@ -9,7 +9,7 @@
 
   const onYouTube = tt.ctx === 'youtube';
   const player = () => document.getElementById('movie_player');
-  const video = () => document.querySelector('video.html5-main-video');
+  const video = () => tt.mainVideo();
 
   /** Calls a method of YouTube's player if it exists. Returns [worked, result]. */
   function call(name, ...args) {

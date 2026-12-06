@@ -152,16 +152,32 @@
     window.addEventListener(type, active, { capture: true, passive: true });
   }
 
+  let lastCheck = Date.now();
+
   function checkIdle() {
+    const now = Date.now();
+    // A long gap between checks means the computer slept or the page was
+    // suspended. That is not the viewer being idle, so start counting afresh
+    // instead of leaving the moment the page wakes up.
+    if (now - lastCheck > 30000) active();
+    lastCheck = now;
+
+    // Never leave while something is playing, whichever player it is in.
+    if (tt.isPlaying()) active();
+
     const minutes = settings.value ? settings.value.idleUnloadMinutes : 0;
-    const video = document.querySelector('video.html5-main-video');
-    if (video && !video.paused && !video.ended) active();
     if (leaving || !minutes || Date.now() - lastActive < minutes * 60000) return;
     leaving = true;
     // Save the playhead, then free YouTube's memory by going to the home view,
     // where "Continue watching" brings the video back.
     if (typeof tt.flushProgress === 'function') tt.flushProgress();
     setTimeout(() => {
+      // Playback may have started in the meantime.
+      if (tt.isPlaying()) {
+        leaving = false;
+        active();
+        return;
+      }
       tt.invoke('go_home').catch(() => {
         leaving = false;
         active();

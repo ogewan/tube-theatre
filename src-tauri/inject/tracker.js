@@ -65,7 +65,7 @@
   tt.flushProgress = () => flush(false);
 
   function hookVideo() {
-    const el = document.querySelector('video.html5-main-video');
+    const el = tt.mainVideo();
     if (!el || el === video) return;
     video = el;
     video.addEventListener('pause', () => flush(false), { passive: true });

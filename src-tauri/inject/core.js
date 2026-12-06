@@ -109,6 +109,29 @@
     return { path: url.pathname, videoId, listId: url.searchParams.get('list') };
   }
 
+  // YouTube can keep more than one player in the page (a hover preview, the
+  // mini player, Shorts), so "the first video element" is not always the one
+  // on screen. Prefer the watch page's player, then whatever is playing.
+  function mainVideo() {
+    const videos = [...document.querySelectorAll('video')];
+    if (videos.length < 2) return videos[0] || null;
+    const playing = (v) => !v.paused && !v.ended;
+    const inMain = videos.filter((v) => v.closest('#movie_player'));
+    return inMain.find(playing) || videos.find(playing) || inMain[0] || videos[0];
+  }
+
+  /** True while any video in the page is playing or buffering. */
+  function isPlaying() {
+    if ([...document.querySelectorAll('video')].some((v) => !v.paused && !v.ended)) return true;
+    try {
+      const player = document.getElementById('movie_player');
+      const state = player && typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
+      return state === 1 || state === 3; // playing, buffering
+    } catch (_) {
+      return false;
+    }
+  }
+
   function watchUrl(videoId, listId) {
     const url = new URL('https://www.youtube.com/watch');
     url.searchParams.set('v', videoId);
@@ -335,6 +358,8 @@
     store,
     settings,
     currentPage,
+    mainVideo,
+    isPlaying,
     watchUrl,
     navigate,
     dayString,
