@@ -203,7 +203,15 @@ pub struct CurrentSettings(pub Mutex<settings::Settings>);
 pub struct SettingsBundle {
     settings: settings::Settings,
     rules: Vec<settings::HideRule>,
+    /// Shown in the Settings panel, e.g. "0.1.1 (a1b2c3d)".
+    version: &'static str,
 }
+
+/// The package version plus the commit the build came from, when known.
+const VERSION: &str = match option_env!("TT_COMMIT") {
+    Some(commit) if !commit.is_empty() => concat!(env!("CARGO_PKG_VERSION"), " (", env!("TT_COMMIT"), ")"),
+    _ => env!("CARGO_PKG_VERSION"),
+};
 
 #[tauri::command]
 pub fn get_settings(webview: Webview, current: State<CurrentSettings>) -> CmdResult<SettingsBundle> {
@@ -212,6 +220,7 @@ pub fn get_settings(webview: Webview, current: State<CurrentSettings>) -> CmdRes
     Ok(SettingsBundle {
         settings: current.0.lock().map_err(err)?.clone(),
         rules: settings::rules(&dir),
+        version: VERSION,
     })
 }
 

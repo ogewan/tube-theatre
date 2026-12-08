@@ -47,6 +47,69 @@
     setCss(css);
   }
 
+  // -------------------------------------------------------- fit to window
+
+  // YouTube lays the watch page out from the window's width, but the sidebar
+  // takes part of that, and hidden elements leave their column behind. These
+  // rules make the page fit the space it really has, so it never scrolls
+  // sideways:
+  //  - tt-solo: nothing is showing beside the video (or "Center the video"
+  //    is on), so the side column goes and the video takes the full width.
+  //  - tt-narrow: under 1000px is left for the page, so the side column moves
+  //    below the player the way YouTube does in a narrow window.
+  // Selectors were checked against youtube.com in December 2026.
+  const TWO_COLUMN = 'ytd-watch-flexy[is-two-columns_]:not([fullscreen])';
+  const STACKED = 'html.tt-narrow:not(.tt-solo) ' + TWO_COLUMN + ':not([theater])';
+  const FIT_CSS = `
+    ytd-watch-flexy #columns, ytd-watch-flexy #primary, ytd-watch-flexy #player-container-outer { min-width: 0 !important; }
+    html.tt-solo ytd-watch-flexy:not([fullscreen]) #secondary { display: none !important; }
+    ${STACKED} #columns { flex-direction: column !important; align-items: center !important; }
+    ${STACKED} #primary, ${STACKED} #primary-inner, ${STACKED} #secondary, ${STACKED} #secondary-inner { display: contents !important; }
+    ${STACKED} #primary-inner > *, ${STACKED} #secondary-inner > * {
+      width: calc(100% - 32px) !important; max-width: var(--ytd-watch-flexy-max-player-width) !important;
+      margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; order: 4;
+    }
+    ${STACKED} #player { order: 1 !important; margin-top: 12px !important; }
+    ${STACKED} #secondary-inner > #playlist, ${STACKED} #secondary-inner > #panels,
+    ${STACKED} #secondary-inner > #chat-container, ${STACKED} #secondary-inner > #donation-shelf { order: 2 !important; margin-top: 12px !important; }
+    ${STACKED} #below { order: 3 !important; }
+  `;
+  tt.applyCss(document, FIT_CSS);
+
+  // An element's own display, whatever its ancestors are doing.
+  const shown = (el) => !!el && !el.hasAttribute('hidden') && getComputedStyle(el).display !== 'none';
+
+  /** Whether anything the viewer wants is in the column beside the video. */
+  function sideColumnInUse() {
+    const side = document.querySelector('ytd-watch-flexy #secondary-inner');
+    if (!side) return true;
+    if (shown(side.querySelector('#playlist'))) return true;
+    const related = side.querySelector('#related');
+    if (shown(related) && related.children.length > 0) return true;
+    if (shown(side.querySelector('ytd-live-chat-frame'))) return true;
+    // An open transcript, description or comments panel. Ad panels don't count.
+    return !!side.querySelector(
+      '#panels ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]:not([target-id="engagement-panel-ads"])'
+    );
+  }
+
+  function updateLayout() {
+    const root = document.documentElement;
+    if (!root) return; // the page has not started parsing yet
+    const app = document.querySelector('ytd-app');
+    const onWatchPage = !!document.querySelector('ytd-watch-flexy');
+    const center = settings.rules.find((rule) => rule.id === 'centerVideo');
+    const solo = onWatchPage && ((!!center && settings.isHidden(center)) || !sideColumnInUse());
+    const narrow = !!app && app.clientWidth > 0 && app.clientWidth < 1000;
+    if (root.classList.contains('tt-solo') === solo && root.classList.contains('tt-narrow') === narrow) return;
+    root.classList.toggle('tt-solo', solo);
+    root.classList.toggle('tt-narrow', narrow);
+  }
+
+  window.addEventListener('resize', updateLayout);
+  document.addEventListener('yt-navigate-finish', updateLayout);
+  setInterval(updateLayout, 1000);
+
   // ---------------------------------------------------------- dark theme
 
   // Ambient mode only exists in YouTube's dark theme, which is stored in the
@@ -190,6 +253,7 @@
   let lastDefault = null;
   settings.subscribe((value, rules) => {
     applyHiding(value, rules);
+    updateLayout();
     applyTheme(value);
     seedQuality(value);
     if (value.defaultQuality !== lastDefault) {

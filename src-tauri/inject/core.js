@@ -206,13 +206,15 @@
   const settings = {
     value: null,
     rules: [],
+    version: '',  // the app's version, for the Settings panel
     listeners: new Set(),
 
     use(bundle) {
       if (!bundle || !bundle.settings) return;
       this.value = bundle.settings;
       this.rules = Array.isArray(bundle.rules) ? bundle.rules : this.rules;
-      store.set('settings', { settings: this.value, rules: this.rules });
+      this.version = bundle.version || this.version;
+      store.set('settings', { settings: this.value, rules: this.rules, version: this.version });
       for (const listener of this.listeners) {
         try {
           listener(this.value, this.rules);

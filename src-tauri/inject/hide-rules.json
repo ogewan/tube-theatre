@@ -120,18 +120,6 @@
     "label": "Center the video",
     "layout": true,
     "default": false,
-    "css": [
-      "ytd-watch-flexy:not([theater]):not([fullscreen]) #secondary.ytd-watch-flexy"
-    ],
-    "also": [
-      {
-        "selector": "ytd-watch-flexy:not([theater]):not([fullscreen]) #columns.ytd-watch-flexy",
-        "set": "justify-content: center !important"
-      },
-      {
-        "selector": "ytd-watch-flexy:not([theater]):not([fullscreen]) #primary.ytd-watch-flexy",
-        "set": "margin-left: auto !important; margin-right: auto !important"
-      }
-    ]
+    "css": []
   }
 ]

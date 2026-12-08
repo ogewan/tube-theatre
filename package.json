@@ -1,6 +1,6 @@
 {
   "name": "tube-theatre",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Minimalist, low-memory YouTube playlist browser with a remote-control Chrome extension",
   "scripts": {

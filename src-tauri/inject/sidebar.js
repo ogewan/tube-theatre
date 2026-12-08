@@ -116,6 +116,7 @@
     .secondary:hover { background: #272727; }
     .secondary:disabled { opacity: .5; cursor: default; }
     .pair { margin: 6px 0; }
+    .version { margin-top: 22px; padding-top: 10px; border-top: 1px solid #2a2a2a; font-variant-numeric: tabular-nums; }
     .pair .secondary { margin-top: 0; flex: none; }
     .pair input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
     ${tt.STATS_CSS}
@@ -127,6 +128,12 @@
     html.tt-open #masthead-container { left: ${WIDTH}px !important; width: calc(100% - ${WIDTH}px) !important; }
     html.tt-open ytd-mini-guide-renderer, html.tt-open tp-yt-app-drawer { left: ${WIDTH}px !important; }
     html.tt-open #tt-home { margin-left: ${WIDTH}px; }
+    /* In theater and single-column layouts YouTube sizes the player from the
+       window's width; size it from the width that is left instead. */
+    html.tt-open ytd-watch-flexy[full-bleed-player]:not([fullscreen]) #full-bleed-container {
+      height: calc(var(--ytd-watch-flexy-height-ratio, 9) / var(--ytd-watch-flexy-width-ratio, 16) * (100vw - ${WIDTH}px)) !important;
+      min-height: 0 !important;
+    }
   `;
 
   let hostEl, panel, opener, body, input, addButton, message;
@@ -262,7 +269,7 @@
     const hideRows = tt.settings.rules.filter((rule) => !rule.layout).map((rule) => ruleRow(rule));
     const layoutRows = tt.settings.rules
       .filter((rule) => rule.layout)
-      .map((rule) => ruleRow(rule, rule.id === 'centerVideo' ? 'Uses the full width, so the column beside the video is hidden.' : null));
+      .map((rule) => ruleRow(rule, rule.id === 'centerVideo' ? 'Hides the column beside the video so the video is centered at full width.' : null));
 
     const clearButton = h('button', { class: 'secondary' }, 'Clear caches now');
     clearButton.addEventListener('click', async () => {
@@ -290,7 +297,8 @@
       clearButton,
       h('div', { class: 'msg' + (settingsNote && settingsNote.error ? ' error' : ''), role: 'status' }, settingsNote ? settingsNote.text : ''),
       h('h3', null, 'Remote control'),
-      ...remoteSection(value)
+      ...remoteSection(value),
+      h('div', { class: 'hint version' }, 'Tube Theatre ' + (tt.settings.version || ''))
     );
 
     if (!remoteLoaded) refreshRemote();
